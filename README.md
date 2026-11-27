@@ -1,5 +1,7 @@
 # XCThings / Linklemo Camera Protocol
 
+<img src="linklemo.png" alt="Linklemo camera" width="200" align="right">
+
 Reverse-engineering documentation and Python tools for **Linklemo** and **LLCam** IP cameras, which run on the proprietary **XCThings/XCIoT** platform (`xcthings.com` / `xciotapp.com`). This is a white-label platform shared across multiple Amazon/AliExpress camera brands (Linklemo, LLCam, bbq, hubetoch, huiyan, jxlpro, etc.).
 
 These cameras have **no RTSP, no ONVIF, and are not Tuya-based**. This project documents the LAN protocol and provides tools for local control without the cloud.
@@ -11,13 +13,22 @@ These cameras have **no RTSP, no ONVIF, and are not Tuya-based**. This project d
 
 ## What works
 
-- **WiFi provisioning** — configure camera WiFi via UDP in AP mode
-- **LAN discovery** — UDP broadcast finds cameras on the network, returns device ID and auth token
-- **LAN authentication** — TCP connection with AES-256-CBC encrypted commands
-- **Live MJPEG streaming** — 640x480 at ~10 fps over LAN
-- **Camera settings** — LED, flip, IR cut, PIR sensitivity, motion/sound alarms, volume
-- **SD card** — storage info, format, recording listing, playback
-- **Cloud API** — gRPC login with reverse-engineered OAuth credentials and sign-key algorithm
+| Feature | Status | Details |
+|---------|--------|---------|
+| WiFi provisioning | Working | Configure camera WiFi via UDP in AP mode |
+| LAN discovery | Working | UDP broadcast finds cameras, returns device ID and auth token |
+| LAN authentication | Working | TCP with AES-256-CBC encrypted commands |
+| Live MJPEG streaming | Working | 640x480 @ ~10 fps over LAN |
+| SD card recording playback | Working | 640x480 MJPEG, same as live (see below) |
+| Camera settings | Working | LED, flip, IR cut, PIR sensitivity, motion/sound alarms, volume |
+| SD card management | Working | Storage info, format, recording listing |
+| Cloud API | Working | gRPC login with reverse-engineered OAuth credentials |
+
+### Video resolution
+
+Both live streaming and recording playback output **640x480 MJPEG at ~10 fps**. Despite product listings claiming "3.0 Megapixels" and "480p/720p", the camera hardware or firmware caps at VGA resolution. Recording playback uses the same JPEG codec and AES key derivation as live — the only protocol difference is an extra byte in the frame header (3 skip bytes for recordings vs 2 for live).
+
+The camera enforces a ~13-second TCP session limit, requiring reconnection for continuous streaming.
 
 ## Quick start
 

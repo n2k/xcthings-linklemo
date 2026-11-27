@@ -210,7 +210,9 @@ message BaseCmd {
 | 2781 | GetAIAlermConf | AI Alarm | |
 | 2788 | SetAIAlermConf | AI Alarm | |
 
-**HistoryDayList.HistoryInfo**: channel(2), start_time(1, int64 unix sec), length(3, seconds), file_id(4, uint64), thum_fid(5), history_type(6), lock(7)
+**HistoryDayList.HistoryInfo**: channel(2), start_time(1, int64 **milliseconds**), length(3, seconds), file_id(4, uint64 — unix seconds), thum_fid(5), history_type(6), lock(7)
+
+> **Note:** `start_time` (field 1) is in **milliseconds** since epoch — this must be passed to HistoryPlay as-is. `file_id` (field 4) is the recording's unix timestamp in **seconds**. Using `file_id` as `start_time` produces a HistoryPlay response but **zero AV frames**.
 
 **9 unmapped commands**: Discovery (known=2600 by observation), FileRecvRate, FirmwareNotify, FirmwareRate, LogSet, PowerFreqGet, StorageFormatRate, VideoQosSet, VideoChanChange — no MOVZ X found near their Go function PCs.
 
@@ -274,8 +276,23 @@ This was extracted by disassembling the Go init function: it loads 16 bytes from
 - Python client supports file capture, HTTP MJPEG stream, and auto-reconnect
 - **Camera settings control** — FlipGet/Set, LedGet/Set, IRCutGet/Set, PirGet/Set, AlarmGet/Set, VolumeGet/Set, StorageInfo all verified working over LAN
 - **SD card recording listing** — HistoryDays + HistoryDayList return recording segments with timestamps, file IDs, and durations
-- **Recording playback** — HistoryPlay streams AV frames identical to live VideoPlay (same decryption)
+- **Recording playback** — HistoryPlay streams AV frames using the same AES key derivation as live, but with a **different mediaExhdr layout** (see below)
 - **Local control fully working** — settings as writable attributes, recording listing and playback via LAN
+
+### Recording Playback — mediaExhdr Difference (PROVEN — 2026-11-27)
+
+Recording frames (fmt=2) have **3 skip bytes** between the 5th varint and the payload, vs **2 skip bytes** for live frames (fmt=1):
+
+```
+Live (fmt=1):      [byte0][byte1][avch][avseq][tt][enclen][fmt][01 00][payload]
+Recording (fmt=2): [byte0][byte1][avch][avseq][tt][enclen][fmt][00 01 00][payload]
+```
+
+- Payload offset: `hdrEnd + 2` for live, `hdrEnd + 3` for recording
+- The extra byte appears to be a sub-format or source indicator
+- Recording data is **JPEG** (same as live), confirmed by `ffd8ffe0` after correct decryption
+- Same AES key derivation: `MD5(session_key + ",AVSeq:<n>-TT:<tt>-AVChannel:<ch>")`
+- Recording resolution: **640x480** — identical to live streaming. The camera records at the same resolution it streams, despite product listing claims of 720p/3MP
 
 - TLS used for cloud communication
 
