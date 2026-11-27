@@ -1,0 +1,21 @@
+# Decompiled APK outputs (too large for git, ~2.4 GB)
+apktool_out/
+extracted/
+llcam_apk/
+llcam_apktool/
+llcam_extracted/
+llcam_native/
+
+# Original APK/XAPK binaries (copyrighted, ~391 MB)
+*.apk
+*.xapk
+
+# Go shared library (from the apps, 30+ MB)
+libgojni.so
+
+# Python
+__pycache__/
+*.pyc
+
+# Environment / secrets
+.env

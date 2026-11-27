@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+// ── user/Login ───────────────────────────────────────────────────────────────
+package Login;
+option java_outer_classname = "LoginProto";
+
+message Req {
+    string client_id       = 1;
+    int64  req_time        = 2;
+    string client_signkey  = 3;
+    string email           = 4;
+    string mobile          = 5;
+    string user_id         = 6;
+    string password        = 7;   // MD5 of plain password
+    string country_code    = 8;
+    int32  login_type      = 11;  // 1=APP, 2=WEB
+    string login_deviceid  = 12;
+    string login_deviceinfo = 10;
+    string login_lang      = 13;
+    int32  login_os        = 14;  // 1=ANDPHONE
+    string app_code        = 15;
+}
+
+message UserProfile {
+    string user_id   = 1;
+    string nick_name = 2;
+    string head_pic  = 3;
+    string email     = 4;
+    string mobile    = 5;
+}
+
+message Resp {
+    string      user_id       = 1;
+    string      access_token  = 2;
+    string      refresh_token = 3;
+    int64       expires_in    = 4;
+    UserProfile profile       = 5;
+}
+
+service PPRpc {
+    rpc PCall (Req) returns (Resp) {}
+}
